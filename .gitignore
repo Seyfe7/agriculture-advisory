@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+backend/config/master.key
+backend/config/credentials.yml.enc
+log/
+tmp/
+*.log
+node_modules/
+dist/
+.bundle/
+vendor/bundle/
+.DS_Store
+Thumbs.db

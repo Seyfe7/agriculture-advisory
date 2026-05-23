@@ -1,0 +1,8 @@
+.git
+log/*
+tmp/*
+*.md
+.env
+vendor/bundle
+config/master.key
+config/credentials.yml.enc

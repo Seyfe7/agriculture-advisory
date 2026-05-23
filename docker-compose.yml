@@ -1,0 +1,64 @@
+
+services:
+
+  db:
+    image: postgres:15-alpine
+    container_name: agri_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB:       agri_production
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - agri_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agri_backend
+    restart: unless-stopped
+    environment:
+      RAILS_ENV:           production
+      DATABASE_URL:        postgres://${DB_USER}:${DB_PASSWORD}@db:5432/agri_production
+      JWT_SECRET:          ${JWT_SECRET}
+      SECRET_KEY_BASE:     ${SECRET_KEY_BASE}
+      WEATHER_API_KEY:     ${WEATHER_API_KEY}
+      RAILS_LOG_TO_STDOUT: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - agri_net
+    volumes:
+      - backend_logs:/app/log
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    container_name: agri_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - agri_net
+
+networks:
+  agri_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  backend_logs:

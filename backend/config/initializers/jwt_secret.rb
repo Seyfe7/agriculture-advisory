@@ -1,0 +1,1 @@
+JWT_SECRET = ENV.fetch('JWT_SECRET', 'agri_dev_secret_key_2024')
